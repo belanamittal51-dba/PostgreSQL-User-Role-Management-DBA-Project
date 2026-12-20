@@ -1,30 +1,29 @@
 # Evidence Screenshot Guide
 
-This project includes existing task PNGs in the repository root. This folder is for additional evidence captured from your own PostgreSQL lab runs.
+This repository already contains assignment PNGs in its root folder. This directory is for new screenshots from your own PostgreSQL lab.
 
-## Suggested professional screenshot set
+## Existing task PNGs
+Browse the [repository root](../../) and files named `task 1.1.png`, `task 1.2.png`, `task 1.3.png`, `task 2.1.png`, `task 3.1.png`, `task 4.1 commands.png`, `task 5.1.png`, `task 7.png`, `task 10.png`, and `task 12 .png` (spaces are part of the names). They are assignment evidence; for updated proof, capture your own live run.
 
-1. Linux OS and PostgreSQL version/service status
-2. Database `admission_lab` and demo schema/table creation
-3. `\\du` showing LOGIN accounts and NOLOGIN permission groups
-4. Role membership and privilege matrix output
-5. Successful SELECT as a read-only analyst/executive
-6. Expected permission-denied write attempt as a read-only user
-7. Approved manager operation and verification
-8. GRANT/REVOKE or offboarding test, followed by updated permissions
+## Professional screenshot set to add
+1. Linux OS + PostgreSQL version + service status
+2. admission_lab database, schema and tables
+3. \du showing LOGIN accounts and NOLOGIN groups
+4. Role membership query / privilege matrix
+5. SELECT success using read-only login
+6. Expected permission-denied INSERT using read-only login
+7. Approved manager operation
+8. GRANT / REVOKE and access re-check
+9. Final summary with task, result, and learning
 
-## Screenshot naming
+## File naming
+- 01-environment-version.png
+- 02-role-groups-and-logins.png
+- 03-role-membership.png
+- 04-reporting-select-success.png
+- 05-readonly-write-denied.png
+- 06-manager-approved-update.png
+- 07-revoke-verified.png
 
-Use clear names, for example:
-
-- `01-environment-version.png`
-- `02-role-groups-and-logins.png`
-- `03-privilege-matrix.png`
-- `04-reporting-select-success.png`
-- `05-readonly-write-denied.png`
-- `06-manager-approved-update.png`
-- `07-revoke-membership-verified.png`
-
-## Evidence integrity and safety
-
-Capture genuine output from your own lab. Do not generate fake terminal results or imply that an unrun script was tested. Hide passwords, tokens, private keys, personal information and production data before publishing. PNGs are useful proof, but keep the SQL and instructions so another learner can reproduce the task.
+## Evidence safety
+Only upload real output from your own lab. Do not fabricate terminal results or claim an unrun task was tested. Hide passwords, tokens, private keys, personal information, and production data. Include scripts and steps so another learner can reproduce your result.
