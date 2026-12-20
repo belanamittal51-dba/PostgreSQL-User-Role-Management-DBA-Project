@@ -1,29 +1,26 @@
-# Evidence Screenshot Guide
+# PNG Evidence — Capture your own lab output
 
-This repository already contains assignment PNGs in its root folder. This directory is for new screenshots from your own PostgreSQL lab.
+Existing assignment PNGs in the repository root are preserved. Add new screenshots here after running the lab yourself.
 
-## Existing task PNGs
-Browse the [repository root](../../) and files named `task 1.1.png`, `task 1.2.png`, `task 1.3.png`, `task 2.1.png`, `task 3.1.png`, `task 4.1 commands.png`, `task 5.1.png`, `task 7.png`, `task 10.png`, and `task 12 .png` (spaces are part of the names). They are assignment evidence; for updated proof, capture your own live run.
+## Recommended screenshot sequence
+| Name | Show |
+|---|---|
+| 01-linux-postgres-version.png | OS release, hostname, psql version and PostgreSQL service |
+| 02-admission-lab-created.png | admission_lab database, schema and sample tables |
+| 03-login-and-group-roles.png | `\\du` showing LOGIN accounts and NOLOGIN groups |
+| 04-membership-and-privileges.png | membership query and `\\dp` |
+| 05-analyst-select-allowed.png | actual reporting_analyst SELECT result |
+| 06-analyst-insert-denied.png | expected permission-denied INSERT |
+| 07-manager-update-test.png | approved manager operation in lab |
+| 08-grant-revoke-proof.png | revoke, access test and restored grant |
+| 09-final-task-summary.png | completed tasks and learning summary |
 
-## Professional screenshot set to add
-1. Linux OS + PostgreSQL version + service status
-2. admission_lab database, schema and tables
-3. \du showing LOGIN accounts and NOLOGIN groups
-4. Role membership query / privilege matrix
-5. SELECT success using read-only login
-6. Expected permission-denied INSERT using read-only login
-7. Approved manager operation
-8. GRANT / REVOKE and access re-check
-9. Final summary with task, result, and learning
+## Capture on Windows / MobaXterm
+1. Run a task in terminal/psql.
+2. Keep command and result visible together.
+3. Use Windows Snipping Tool (Win+Shift+S).
+4. Save as PNG using names above.
+5. Ensure no password, private key, AWS secret, real student data or sensitive detail is visible.
+6. Upload only genuine output from your own lab.
 
-## File naming
-- 01-environment-version.png
-- 02-role-groups-and-logins.png
-- 03-role-membership.png
-- 04-reporting-select-success.png
-- 05-readonly-write-denied.png
-- 06-manager-approved-update.png
-- 07-revoke-verified.png
-
-## Evidence safety
-Only upload real output from your own lab. Do not fabricate terminal results or claim an unrun task was tested. Hide passwords, tokens, private keys, personal information, and production data. Include scripts and steps so another learner can reproduce your result.
+Do not fake terminal results. Screenshots are evidence, not decoration.
