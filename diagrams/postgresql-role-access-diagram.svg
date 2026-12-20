@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<rect width="1400" height="900" fill="#f6f8fb"/>
+<text x="700" y="65" font-family="Arial" font-size="38" font-weight="bold" text-anchor="middle" fill="#19324d">PostgreSQL Admission Lab — Role-Based Access</text>
+<text x="700" y="110" font-family="Arial" font-size="23" text-anchor="middle" fill="#52657a">Junior DBA learning diagram • fictional training database</text>
+<rect x="60" y="175" width="390" height="230" rx="18" fill="#e4f1ff" stroke="#27445e" stroke-width="3"/>
+<text x="255" y="215" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" fill="#17324d">LOGIN USERS</text>
+<text x="255" y="270" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">app_developer • app_service</text><text x="255" y="305" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">admission_manager</text><text x="255" y="340" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">admission_executive</text><text x="255" y="375" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">reporting_analyst • audit_user</text>
+<rect x="505" y="175" width="390" height="230" rx="18" fill="#e4f7e9" stroke="#27445e" stroke-width="3"/>
+<text x="700" y="215" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" fill="#17324d">NOLOGIN GROUP ROLES</text>
+<text x="700" y="270" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">admission_read • admission_write</text><text x="700" y="305" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">reporting_read • application_role</text><text x="700" y="340" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">audit_read • dba_operations</text>
+<rect x="950" y="175" width="390" height="230" rx="18" fill="#fff0d9" stroke="#27445e" stroke-width="3"/>
+<text x="1145" y="215" font-family="Arial" font-size="27" font-weight="bold" text-anchor="middle" fill="#17324d">DATABASE OBJECTS</text>
+<text x="1145" y="270" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">admission.students</text><text x="1145" y="305" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">admission.fees</text><text x="1145" y="340" font-family="Arial" font-size="20" text-anchor="middle" fill="#263746">schema admission • admission_lab</text>
+<path d="M450 290 H505 M495 280 L505 290 L495 300 M895 290 H950 M940 280 L950 290 L940 300" stroke="#44739a" stroke-width="5" fill="none"/>
+<rect x="210" y="500" width="980" height="245" rx="18" fill="#f0e9ff" stroke="#27445e" stroke-width="3"/>
+<text x="700" y="545" font-family="Arial" font-size="28" font-weight="bold" text-anchor="middle" fill="#17324d">LEAST-PRIVILEGE TESTS</text>
+<text x="700" y="595" font-family="Arial" font-size="22" text-anchor="middle" fill="#263746">Reporting analyst: SELECT allowed • INSERT / UPDATE / DELETE denied</text>
+<text x="700" y="635" font-family="Arial" font-size="22" text-anchor="middle" fill="#263746">Manager: approved read access and limited updates</text>
+<text x="700" y="675" font-family="Arial" font-size="22" text-anchor="middle" fill="#263746">App service: application-only access • DBA: controlled administration</text>
+<text x="700" y="715" font-family="Arial" font-size="22" text-anchor="middle" fill="#263746">Verify with \du • \dp • has_table_privilege() • GRANT / REVOKE</text>
+<text x="700" y="810" font-family="Arial" font-size="20" text-anchor="middle" fill="#8a3f3f">Conceptual diagram only — not execution evidence. Test permissions in your own lab.</text>
+</svg>
