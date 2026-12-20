@@ -1,99 +1,167 @@
 # PostgreSQL User, Role, Privilege Management & Security DBA Project
 
-**Beginner-to-intermediate practical project** using AWS EC2, Amazon Linux 2023, MobaXterm, PostgreSQL 17 and psql.
+**Portfolio practical | Beginner to intermediate | PostgreSQL 17 | Linux / AWS EC2 | psql + MobaXterm**
 
-## Main project link
-**Canonical source repository:** https://github.com/belanamittal51-dba/PostgreSQL-User-Role-Management-DBA-Project
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Linux](https://img.shields.io/badge/Linux-DBA_Lab-FCC624?logo=linux&logoColor=black)](https://www.kernel.org/)
+[![Learning Project](https://img.shields.io/badge/Project-Hands--on-blue)](#project-scope)
 
-Keep GitHub as the main source of truth. Other platform links let you open or import project materials; they do not automatically synchronize changes.
+A practical PostgreSQL security lab demonstrating how a DBA designs roles, assigns least-privilege access, verifies permissions, and tests expected access boundaries for a fictional admission-management application.
 
-## Project objectives
-- Design secure PostgreSQL group-role and individual-login architecture.
-- Understand LOGIN vs NOLOGIN, role membership, inheritance and least privilege.
-- Grant and revoke database, schema, table and sequence privileges.
-- Set up application and employee access patterns.
-- Review pg_hba.conf and SCRAM authentication safely.
-- Monitor sessions and verify effective permissions.
-- Audit powerful roles, password expiry and Row-Level Security (RLS).
-- Diagnose common access errors and document evidence.
+> **Lab only:** Use a disposable database and test accounts. Review scripts before execution. Never run them blindly on production.
 
-## Repository contents
-- `commands/` — ordered SQL practicals and Linux commands.
-- `docs/project-overview.md` — project scenario, prerequisites and learning outcomes.
-- `docs/role-design.md` — role architecture and responsibilities.
-- `docs/privilege-matrix.md` — access matrix for company admission system.
-- `docs/execution-guide.md` — step-by-step MobaXterm/EC2 execution and verification.
-- `notebooks/PostgreSQL_Role_Management_DBA_Project.ipynb` — overview notebook for Colab/Kaggle.
-- `screenshots/evidence/README.md` — checklist for adding your own real screenshots.
-- Add your editable Word guide under `docs/` and your own evidence ZIP under `docs/` or release assets.
+## Contents
 
-## Lab environment
-Suggested beginner lab: AWS EC2 Amazon Linux 2023 or Ubuntu, PostgreSQL 17, MobaXterm SSH, psql. Keep the lab database isolated and use sample data only.
+- [Project goals](#project-goals)
+- [Role architecture](#role-architecture)
+- [Repository layout](#repository-layout)
+- [Lab prerequisites](#lab-prerequisites)
+- [Run the practical](#run-the-practical)
+- [Verification checklist](#verification-checklist)
+- [Security notes](#security-notes)
+- [Evidence and portfolio presentation](#evidence-and-portfolio-presentation)
+- [Learning outcomes](#learning-outcomes)
+- [References](#references)
 
-### Amazon Linux 2023 quick setup
+## Project goals
+
+- Explain PostgreSQL roles, login roles, group roles, membership and inheritance.
+- Separate human accounts from shared application/service identities.
+- Apply least privilege across database, schema, tables and sequences.
+- Practice `GRANT`, `REVOKE`, `ALTER ROLE`, and role membership management.
+- Verify effective access using catalog views and real login tests.
+- Review authentication configuration and secure lab connectivity.
+- Document expected successful and denied operations for a DBA portfolio.
+
+## Role architecture
+
+Scenario: a company runs a PostgreSQL admission application. Group roles define job permissions; individual login roles receive membership in the appropriate groups.
+
+| Group role | Intended access | LOGIN? |
+|---|---|---|
+| `admission_read` | Read admission records | NO |
+| `admission_write` | Read and update permitted admission records | NO |
+| `reporting_read` | Read reporting views/data | NO |
+| `application_role` | Application's limited database/schema access | NO |
+| `dba_operations` | Elevated operational permissions for trusted DBA staff | NO; avoid granting SUPERUSER by default |
+
+| Individual login | Typical membership |
+|---|---|
+| `dba_user` | `dba_operations` |
+| `developer_user` | `admission_read` (plus approved development access only) |
+| `app_service` | `application_role` |
+| `admission_manager` | `admission_write`, `reporting_read` |
+| `admission_exec` | `admission_read` |
+| `report_analyst` | `reporting_read` |
+| `audit_user` | `admission_read` and approved audit views |
+
+This is a learning example, not a universal production policy. Adjust membership and data scope to documented business requirements. For sensitive fields, consider views, column privileges and Row-Level Security (RLS).
+
+## Repository layout
+
+```text
+.
+├── README.md
+├── commands/
+│   ├── 01-role-architecture.sql
+│   ├── 02-schema-and-object-grants.sql
+│   ├── 03-role-membership-and-revocation.sql
+│   └── 04-verification-and-audit.sql
+├── docs/
+│   ├── project-overview.md
+│   ├── role-design.md
+│   ├── privilege-matrix.md
+│   └── execution-guide.md
+└── screenshots/
+    └── evidence/
+        └── README.md
+```
+
+## Lab prerequisites
+
+- Linux host or AWS EC2 test instance (Amazon Linux 2023 or Ubuntu).
+- PostgreSQL 15+; examples target PostgreSQL 17.
+- SSH client such as MobaXterm and terminal access to the host.
+- Administrative PostgreSQL access for setup; separate test logins for validation.
+- A lab database named `admission_lab`.
+
+Keep SSH limited to your own trusted IP. Do not expose PostgreSQL to the public internet; use localhost, private networking, VPN, or a tightly restricted trusted source address.
+
+## Run the practical
+
+Connect to your Linux machine and open psql as a PostgreSQL administrator:
+
 ```bash
-cat /etc/os-release
-hostname
-hostname -I
-lscpu
-free -h
-df -h
-sudo dnf update -y
-sudo dnf list 'postgresql17*'
-sudo dnf install -y postgresql17 postgresql17-server
-psql --version
-sudo postgresql-setup --initdb
-sudo systemctl enable --now postgresql
-sudo systemctl status postgresql
 sudo -iu postgres psql
 ```
 
-### Ubuntu quick setup
-```bash
-sudo apt update
-sudo apt install -y postgresql postgresql-client
-psql --version
-sudo systemctl enable --now postgresql
-sudo systemctl status postgresql
-sudo -u postgres psql
+Create the disposable lab database:
+
+```sql
+CREATE DATABASE admission_lab;
+\c admission_lab
 ```
 
-## Execute the practical
-1. Connect to your Linux EC2 instance using MobaXterm.
-2. Confirm PostgreSQL service is active and connect as the PostgreSQL administrator.
-3. Create the practice database and sample schema using the SQL files in `commands/`.
-4. Run task files in the documented order; use a test database, not production.
-5. Verify roles with `\\du`, databases with `\\l`, table grants with `\\dp`, and sessions with the provided queries.
-6. Test access by connecting as the individual test roles and confirm expected allowed/denied operations.
-7. Save your actual screenshots in `screenshots/evidence/`.
+Run the SQL files in this order from psql (or use `psql -d admission_lab -f filename.sql` as an administrator):
 
-## Open/import on other platforms
-| Platform | How to use this project |
-|---|---|
-| Google Colab | [Open notebook from GitHub](https://colab.research.google.com/github/belanamittal51-dba/PostgreSQL-User-Role-Management-DBA-Project/blob/main/notebooks/PostgreSQL_Role_Management_DBA_Project.ipynb) |
-| Kaggle | [Open Kaggle Notebooks](https://www.kaggle.com/code) → Create New Notebook → import the notebook from this repo. |
-| GitLab | [Import project](https://gitlab.com/projects/new#import_project) → Repository by URL → paste this GitHub URL. |
-| Bitbucket | [Import repository](https://bitbucket.org/repo/import) → paste this GitHub URL and follow prompts. |
-| Google Drive | [Open Drive](https://drive.google.com/) → create a project folder and upload your Word guide / ZIP; add this GitHub URL to a link document. |
+1. `commands/01-role-architecture.sql` — creates group roles, individual logins and demo schema/tables.
+2. `commands/02-schema-and-object-grants.sql` — sets schema, table and sequence permissions.
+3. `commands/03-role-membership-and-revocation.sql` — illustrates membership and controlled revocation; review before running because it intentionally changes access.
+4. `commands/04-verification-and-audit.sql` — catalog queries for role attributes, memberships and privileges.
 
-Sign in to each platform and complete its own import/upload steps. These links do not mean those accounts are connected or files automatically mirrored.
+**Passwords:** scripts intentionally omit passwords. Set them interactively with `\password role_name` in psql, or use your organization's approved secrets process. Do not store real credentials in Git.
 
-## Security
-- Allow SSH TCP 22 from your own IP only.
-- Never expose PostgreSQL port publicly; use private networking or a tightly restricted trusted IP for remote lab access.
-- Never commit passwords, tokens, AWS keys, .pem files or unredacted connection strings.
-- Use NOLOGIN group roles and least privilege; avoid SUPERUSER for ordinary users or app accounts.
-- SQL files use clearly labeled lab/sample accounts. Set passwords interactively or securely outside GitHub.
-- Screenshots must be your own current lab output; do not upload fabricated or sensitive evidence.
+## Verification checklist
 
-## Evidence checklist
-- Linux/EC2 environment and PostgreSQL version
-- PostgreSQL service status and psql connection
-- Role architecture and LOGIN/NOLOGIN attributes
-- Database/schema/table grants and privilege matrix
-- Successful read-only and permitted write tests
-- Expected denied-operation test
-- pg_hba validation and session monitoring
-- Role security audit and RLS policy test
+- [ ] `\du` shows group roles as NOLOGIN and test users as LOGIN.
+- [ ] `\l` confirms the lab database exists.
+- [ ] `\dn+` and `\dp` show schema and table access.
+- [ ] Membership query shows the intended role grants.
+- [ ] A reporting user can SELECT approved records but cannot perform unapproved writes.
+- [ ] An admission executive can read data but cannot update it.
+- [ ] Manager write test succeeds only for permitted operations.
+- [ ] A role without privileges receives a permission-denied error for the restricted operation.
+- [ ] Revoking a grant or membership removes the intended access.
+- [ ] Evidence screenshots contain no passwords, tokens, private IP details beyond what is needed, or personal data.
 
-**Important:** GitHub, Colab and Kaggle store project materials; PostgreSQL commands must run on your EC2/Linux lab or another PostgreSQL server.
+## Security notes
+
+- Use NOLOGIN group roles and assign permissions to groups, not directly to every user.
+- Prefer least privilege and narrow object grants; avoid unnecessary SUPERUSER, CREATEDB, CREATEROLE and replication privileges.
+- Role membership behavior depends on PostgreSQL version and membership options; review inheritance and SET/ADMIN options for your version.
+- Database privileges do not automatically grant schema or table privileges.
+- For new objects, configure default privileges for the object-creating role; default privileges are not global.
+- SCRAM password authentication is recommended where supported. Passwords should be rotated and managed securely.
+- Use RLS when access must be restricted by row (e.g., users may see only their own admission records); test policies carefully, including table-owner and bypass behavior.
+- Never commit cloud credentials, PEM files, passwords, production dumps, or sensitive screenshots.
+
+## Evidence and portfolio presentation
+
+Capture your own live lab output and place it under `screenshots/evidence/`. Suggested evidence:
+
+1. OS and PostgreSQL version; service status.
+2. Database connection and lab schema/tables.
+3. Role architecture / `\du` output.
+4. Privilege matrix and table grants.
+5. Successful read-only test with a reporting user.
+6. Expected denied write test as an executive or analyst.
+7. Manager write test and post-change verification.
+8. Membership or grant revocation test.
+9. Role audit query results.
+
+Use a short caption per screenshot describing command, expected result and observed result. Never fabricate output.
+
+## Learning outcomes
+
+After completing the lab, you should be able to explain role design, create secure group and login roles, grant and revoke database objects, verify access with catalogs and real logins, and describe common PostgreSQL privilege errors in a DBA interview.
+
+## References
+
+- [PostgreSQL: Database Roles](https://www.postgresql.org/docs/17/user-manag.html)
+- [PostgreSQL: GRANT](https://www.postgresql.org/docs/17/sql-grant.html)
+- [PostgreSQL: REVOKE](https://www.postgresql.org/docs/17/sql-revoke.html)
+- [PostgreSQL: Privileges](https://www.postgresql.org/docs/17/ddl-priv.html)
+- [PostgreSQL: Row Security Policies](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
+
+---
+**Maintainer:** belanamittal51-dba | **Project type:** Practical DBA learning and portfolio lab
