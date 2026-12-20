@@ -112,3 +112,8 @@ Only list skills you personally executed and can explain in an interview.
 ## Beginner task guide
 
 See [12 practical tasks](docs/TASKS-01-TO-12-BEGINNER-GUIDE.md), [role matrix](docs/ROLE-PERMISSION-MATRIX.md), [execution guide](docs/EXECUTION-GUIDE.md), [troubleshooting](docs/TROUBLESHOOTING.md), [junior DBA interview revision](docs/JUNIOR-DBA-INTERVIEW-REVISION.md) and [genuine PNG evidence checklist](screenshots/evidence/README.md).
+
+
+## Role architecture visual
+
+Open the [role access diagram](diagrams/postgresql-role-access-diagram.svg) to see LOGIN users, NOLOGIN permission groups, database objects and the least-privilege testing flow. This is a concept illustration—not a screenshot or claim of lab execution.
