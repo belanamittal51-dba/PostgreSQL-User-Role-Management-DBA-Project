@@ -17,7 +17,7 @@ A practical, easy-to-follow **PostgreSQL DBA security project** for a fictional 
 5. **[Quick SQL reference](docs/quick-reference.md)**
 6. Run scripts in the `commands/` folder in order.
 7. **[Verify access and capture proof](docs/privilege-matrix.md)** and see the existing [PNG task screenshots](screenshots/evidence/README.md).
-8. Prepare for interviews with the examples below and explain what you actually tested.
+8. [Junior DBA interview questions](docs/junior-dba-interview-questions.md) and explain what you actually tested.
 
 ## What you learn / Why it matters / Proof
 
