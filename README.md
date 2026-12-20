@@ -107,3 +107,8 @@ Only list skills you personally executed and can explain in an interview.
 - [PostgreSQL 17 Database Roles](https://www.postgresql.org/docs/17/user-manag.html)
 - [GRANT](https://www.postgresql.org/docs/17/sql-grant.html) · [REVOKE](https://www.postgresql.org/docs/17/sql-revoke.html)
 - [Privileges](https://www.postgresql.org/docs/17/ddl-priv.html) · [Row Security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
+
+
+## Beginner task guide
+
+See [12 practical tasks](docs/TASKS-01-TO-12-BEGINNER-GUIDE.md), [role matrix](docs/ROLE-PERMISSION-MATRIX.md), [execution guide](docs/EXECUTION-GUIDE.md), [troubleshooting](docs/TROUBLESHOOTING.md), [junior DBA interview revision](docs/JUNIOR-DBA-INTERVIEW-REVISION.md) and [genuine PNG evidence checklist](screenshots/evidence/README.md).
