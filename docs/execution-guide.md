@@ -1,45 +1,87 @@
-# Execution Guide — MobaXterm / Linux / psql
+# Execution Guide — PostgreSQL Role and Privilege Lab
 
-## 1. Connect and check server
-Connect to your EC2 Linux host in MobaXterm, then run:
+## Before starting
+
+- Use PostgreSQL 15+; examples are designed for PostgreSQL 17.
+- Connect to a disposable test server, not production.
+- Keep SSH and database network access restricted.
+- Review SQL scripts first. Role and grant scripts change security state.
+- Use password prompts or a secrets manager; do not put passwords in Git.
+
+## Step 1 — Connect and create the lab
+
+Linux terminal:
+
 ```bash
-cat /etc/os-release
-hostname
-hostname -I
-psql --version
-sudo systemctl status postgresql
 sudo -iu postgres psql
 ```
 
-## 2. Create a dedicated lab database
-Inside psql, run the database setup SQL file from the repository (or create the lab database manually). Keep all role experiments inside this lab.
-
-## 3. Run SQL files in order
-From a shell in the project directory, run a file with:
-```bash
-sudo -iu postgres psql -d admission_db -v ON_ERROR_STOP=1 -f commands/task01-role-architecture.sql
-```
-Replace the filename with the next task. If a task expects a prior object, execute prerequisites first. Review SQL before executing; scripts are training examples.
-
-## 4. Verify
 Inside psql:
+
+```sql
+CREATE DATABASE admission_lab;
+\\c admission_lab
+```
+
+If the database already exists, verify it and connect instead of creating it again.
+
+## Step 2 — Execute core SQL
+
+From the repository folder, run:
+
+```bash
+sudo -iu postgres psql -d admission_lab -f commands/01-role-architecture.sql
+sudo -iu postgres psql -d admission_lab -f commands/02-object-privileges.sql
+sudo -iu postgres psql -d admission_lab -f commands/03-verification-and-audit.sql
+```
+
+Run the revocation/offboarding exercise separately after understanding its changes:
+
+```bash
+sudo -iu postgres psql -d admission_lab -f commands/04-revoke-and-offboard.sql
+```
+
+Task-specific scripts are separate assignment exercises. Check each file's comments and database assumptions before running.
+
+## Step 3 — Set test passwords
+
+In psql, use the interactive password command for the chosen LOGIN role. Avoid literal passwords in SQL scripts, shell history, screenshots or repository files.
+
+## Step 4 — Inspect roles and grants
+
 ```sql
 \\du
-\\l+
+\\l
+\\dn+
 \\dp
-SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles ORDER BY rolname;
-SELECT usename, datname, client_addr, state FROM pg_stat_activity;
-SELECT * FROM pg_hba_file_rules;
 ```
 
-## 5. Test actual access
-Open a new psql session as each sample login role and try an allowed query and a forbidden operation. Record the expected result and actual result. Use secure password setup; never put passwords into public scripts.
+Check role membership and effective permissions using the catalog queries in `commands/03-verification-and-audit.sql`.
 
-## 6. Evidence
-Capture the terminal/psql result after each task. Redact public IPs, usernames, passwords, cloud account identifiers and any private data before uploading.
+## Step 5 — Test expected outcomes
 
-## Troubleshooting basics
-- Connection refused: check service status, port, listener and firewall/security group.
-- Password authentication failed: verify role LOGIN, password, database and pg_hba rule.
-- Permission denied: inspect database CONNECT, schema USAGE, table/sequence privileges and role membership.
-- Role cannot be dropped: it may own objects or have grants; inspect dependencies and reassign/drop ownership carefully in the lab.
+- Login as a read-only executive/reporting user; try SELECT on approved objects.
+- Attempt an unapproved INSERT or UPDATE; confirm permission denied.
+- Login as manager; verify only the intended write operation succeeds.
+- Check the application identity has only runtime permissions.
+- Revoke a test membership/grant and re-check access.
+
+Use separate psql sessions for each account. Do not rely only on the administrator session because it can bypass normal privilege checks.
+
+## Step 6 — Capture evidence
+
+Save real screenshots showing command and result, for example role list, privilege matrix, approved SELECT and expected denied write. Add a brief caption stating the expected and observed behavior. Hide credentials, tokens and sensitive infrastructure details.
+
+## Troubleshooting
+
+- **Permission denied for database:** verify CONNECT and that the user is connecting to the correct database.
+- **Permission denied for schema:** grant/check schema USAGE; table access alone is not enough.
+- **Permission denied for table:** inspect table grants and group membership.
+- **Sequence permission error:** check sequence privileges separately, especially for identity/serial inserts.
+- **Role cannot SET to group:** review membership options and PostgreSQL version.
+- **Changes don't apply to future tables:** configure default privileges for the role that creates those tables.
+- **Unexpected access:** inspect inherited memberships, PUBLIC grants, ownership and elevated role attributes.
+
+## Cleanup
+
+For a disposable lab only, drop the database after confirming it contains no needed work. Role cleanup may require removing memberships and owned objects first. Never perform cleanup commands against production.
