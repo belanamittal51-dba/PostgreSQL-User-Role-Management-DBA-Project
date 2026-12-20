@@ -1,25 +1,24 @@
-# Junior DBA Project Overview — User, Role & Privilege Management
+# PostgreSQL User / Role / Privilege Management Project
 
-## Scenario
-A fictional organization uses PostgreSQL for an Admission Management System. DBA staff, developers, the application, managers, executives, reporting analysts, and auditors need different access.
+## What is this?
+A hands-on PostgreSQL access-control lab for a fictional Admission Management application, designed for beginner and junior DBA learners.
 
-## Goal
-Learn to manage access with PostgreSQL roles and privileges instead of granting broad rights to every user.
+## Why does a DBA do this?
+A DBA ensures each account gets only the access needed for its job, that permissions are managed centrally, and that access can be reviewed or removed safely.
 
-## What / Why / How / Verify
-- **What:** LOGIN roles identify users/services; NOLOGIN roles are reusable permission groups.
-- **Why:** Group-based access simplifies least privilege, reviews, and offboarding.
-- **How:** Create groups and users, grant group membership, grant database/schema/table/sequence rights, then use GRANT and REVOKE.
-- **Verify:** Use \\du, catalog queries, has_*_privilege functions, and separate test logins to prove allowed and denied actions.
+## Practical tasks
+1. Create a sample database, schema and tables.
+2. Separate LOGIN accounts from NOLOGIN permission groups.
+3. Assign group membership by job function.
+4. Grant database, schema, table and sequence permissions.
+5. Verify access using PostgreSQL metadata and actual login tests.
+6. Demonstrate read-only restrictions, GRANT/REVOKE and offboarding.
+7. Capture real proof screenshots and explain expected results.
 
-## Skills demonstrated
-Role architecture, least privilege, database/schema/table permissions, sequence grants, role membership, effective-access checks, safe offboarding, and evidence documentation.
+## How to run
+Follow `docs/execution-guide.md` in order. Main script: `commands/01-admission-role-management.sql`. Access review script: `commands/02-access-review-and-revoke.sql`.
 
-## Lab assumptions
-PostgreSQL 15+; Linux or AWS EC2; SSH/MobaXterm; psql; disposable database admission_lab; admin account only for setup. Never practice destructive or security-changing commands against production.
+## Resume-ready description
+**PostgreSQL User, Role & Privilege Management DBA Lab:** Designed and tested role-based access control for a sample admission database using LOGIN/NOLOGIN roles, role membership, least-privilege grants, reporting access, privilege verification, and GRANT/REVOKE testing on Linux. Documented reproducible commands and evidence.
 
-## Deliverables
-SQL scripts, access matrix, role diagram, beginner execution guide, verification queries, troubleshooting reference, and genuine screenshot evidence.
-
-## Portfolio honesty
-Explain which scripts you reviewed, which commands you personally ran, and which results you verified. A diagram or checked-in script alone is not proof of live execution.
+Only list tasks on your resume that you personally ran and can explain in an interview.
