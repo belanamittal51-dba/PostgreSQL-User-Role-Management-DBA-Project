@@ -1,87 +1,91 @@
-# Execution Guide — PostgreSQL Role and Privilege Lab
+# Step-by-step practical guide (Junior DBA)
 
-## Before starting
+## Before you start
+Use a disposable Linux VM/EC2 lab only. PostgreSQL 15+ and a PostgreSQL administrator account are needed. Keep your SSH private key and passwords private.
 
-- Use PostgreSQL 15+; examples are designed for PostgreSQL 17.
-- Connect to a disposable test server, not production.
-- Keep SSH and database network access restricted.
-- Review SQL scripts first. Role and grant scripts change security state.
-- Use password prompts or a secrets manager; do not put passwords in Git.
+## Task 1 — Confirm environment
+Run in Linux terminal:
+```bash
+hostname
+cat /etc/os-release
+psql --version
+sudo systemctl status postgresql --no-pager
+```
+Service names can vary by package/version. If status says unit not found, run `sudo systemctl list-units '*postgres*'` and use the installed unit name.
 
-## Step 1 — Connect and create the lab
-
-Linux terminal:
-
+## Task 2 — Create lab database
 ```bash
 sudo -iu postgres psql
 ```
-
-Inside psql:
-
+At `postgres=#`:
 ```sql
 CREATE DATABASE admission_lab;
-\\c admission_lab
+\l
+\q
 ```
+If it already exists, skip CREATE DATABASE.
 
-If the database already exists, verify it and connect instead of creating it again.
-
-## Step 2 — Execute core SQL
-
-From the repository folder, run:
-
+## Task 3 — Run Task 1 SQL from the repository folder
 ```bash
-sudo -iu postgres psql -d admission_lab -f commands/01-role-architecture.sql
-sudo -iu postgres psql -d admission_lab -f commands/02-object-privileges.sql
-sudo -iu postgres psql -d admission_lab -f commands/03-verification-and-audit.sql
+sudo -iu postgres psql -d admission_lab -v ON_ERROR_STOP=1 -f commands/01-admission-role-management.sql
 ```
+This creates sample tables, NOLOGIN permission groups, LOGIN accounts, role memberships and grants.
 
-Run the revocation/offboarding exercise separately after understanding its changes:
-
+## Task 4 — Set passwords privately
 ```bash
-sudo -iu postgres psql -d admission_lab -f commands/04-revoke-and-offboard.sql
+sudo -iu postgres psql
+\password app_developer
+\password app_service
+\password admission_manager
+\password admission_executive
+\password reporting_analyst
+\password audit_user
+\password dba_operator
+\q
 ```
+Type a different strong password at each prompt. Passwords are not echoed. Never put them in SQL files, README, terminal history or screenshots.
 
-Task-specific scripts are separate assignment exercises. Check each file's comments and database assumptions before running.
-
-## Step 3 — Set test passwords
-
-In psql, use the interactive password command for the chosen LOGIN role. Avoid literal passwords in SQL scripts, shell history, screenshots or repository files.
-
-## Step 4 — Inspect roles and grants
-
+## Task 5 — Verify role setup
+```bash
+sudo -iu postgres psql -d admission_lab
+```
+Inside:
 ```sql
-\\du
-\\l
-\\dn+
-\\dp
+\du
+\dn+
+\dp admission.*
+SELECT rolname, rolcanlogin, rolsuper FROM pg_roles ORDER BY rolname;
+SELECT has_table_privilege('reporting_analyst','admission.students','SELECT');
+SELECT has_table_privilege('reporting_analyst','admission.students','INSERT');
+\q
 ```
+Expected: analyst SELECT = true; analyst INSERT = false. Catalog checks help, but testing as the actual login is stronger proof.
 
-Check role membership and effective permissions using the catalog queries in `commands/03-verification-and-audit.sql`.
+## Task 6 — Test actual login
+```bash
+psql -U reporting_analyst -d admission_lab -h 127.0.0.1
+```
+Inside:
+```sql
+SELECT * FROM admission.students;
+INSERT INTO admission.students(full_name,course) VALUES ('Denied Test','SQL');
+\q
+```
+Expected: SELECT works; INSERT should return permission denied. Type password only at the prompt. If remote login is needed, confirm listen address, port, and a narrow pg_hba.conf rule for your lab source IP.
 
-## Step 5 — Test expected outcomes
+## Task 7 — Access review / offboarding
+Read `commands/02-access-review-and-revoke.sql`, then run:
+```bash
+sudo -iu postgres psql -d admission_lab -v ON_ERROR_STOP=1 -f commands/02-access-review-and-revoke.sql
+```
+Uncomment the example REVOKE line only to test it; run, reconnect as the target account, verify denied access, then restore membership with GRANT.
 
-- Login as a read-only executive/reporting user; try SELECT on approved objects.
-- Attempt an unapproved INSERT or UPDATE; confirm permission denied.
-- Login as manager; verify only the intended write operation succeeds.
-- Check the application identity has only runtime permissions.
-- Revoke a test membership/grant and re-check access.
-
-Use separate psql sessions for each account. Do not rely only on the administrator session because it can bypass normal privilege checks.
-
-## Step 6 — Capture evidence
-
-Save real screenshots showing command and result, for example role list, privilege matrix, approved SELECT and expected denied write. Add a brief caption stating the expected and observed behavior. Hide credentials, tokens and sensitive infrastructure details.
+## Task 8 — Capture proof
+Save genuine PNG screenshots in `screenshots/evidence/` using the naming list in its README. Hide passwords, private-key paths, credentials, sensitive IP/account details and real personal data.
 
 ## Troubleshooting
-
-- **Permission denied for database:** verify CONNECT and that the user is connecting to the correct database.
-- **Permission denied for schema:** grant/check schema USAGE; table access alone is not enough.
-- **Permission denied for table:** inspect table grants and group membership.
-- **Sequence permission error:** check sequence privileges separately, especially for identity/serial inserts.
-- **Role cannot SET to group:** review membership options and PostgreSQL version.
-- **Changes don't apply to future tables:** configure default privileges for the role that creates those tables.
-- **Unexpected access:** inspect inherited memberships, PUBLIC grants, ownership and elevated role attributes.
-
-## Cleanup
-
-For a disposable lab only, drop the database after confirming it contains no needed work. Role cleanup may require removing memberships and owned objects first. Never perform cleanup commands against production.
+- Database missing: create `admission_lab` first; confirm the database name.
+- Schema permission denied: verify schema USAGE and group membership.
+- Table permission denied: inspect `\\dp` and grants.
+- Login fails: confirm LOGIN, password, server host/port, and pg_hba.conf access.
+- Script stops: read the first error and fix it before rerunning. Don't ignore errors.
