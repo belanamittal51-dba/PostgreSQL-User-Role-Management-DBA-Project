@@ -1,50 +1,49 @@
-# PostgreSQL User, Role & Privilege Management — Junior DBA Portfolio Lab
+# PostgreSQL User, Role & Privilege Management — Junior DBA Practical Project
 
 <p align="center">
-<img src="https://img.shields.io/badge/PostgreSQL-15%2B-336791?logo=postgresql&logoColor=white"><img src="https://img.shields.io/badge/RBAC-Least%20Privilege-green"><img src="https://img.shields.io/badge/Lab-AWS%20EC2%20%7C%20Linux-orange"><img src="https://img.shields.io/badge/Portfolio-Junior%20DBA-blue">
+<img src="https://img.shields.io/badge/PostgreSQL-15%2B-336791?logo=postgresql&logoColor=white">
+<img src="https://img.shields.io/badge/Linux-AWS%20EC2-orange">
+<img src="https://img.shields.io/badge/Security-RBAC%20%7C%20Least%20Privilege-green">
+<img src="https://img.shields.io/badge/Level-Junior%20DBA-blue">
 </p>
 
-A practical beginner-friendly PostgreSQL DBA project. Learn how to manage database users and permission groups for a sample Admission Management application: LOGIN vs NOLOGIN, role membership, GRANT/REVOKE, least privilege, read-only/reporting access and proof testing.
+A beginner-friendly, hands-on PostgreSQL security lab. Each task explains **what to do, why it matters, the command/SQL, expected result and evidence to capture**. This is a different DBA topic from my [PostgreSQL Installation & Configuration project](https://github.com/belanamittal51-dba/PostgreSQL-Installation-Configuration-Verification-on-Linux-Server).
 
-This project has a similar easy-to-follow structure to my [PostgreSQL Installation & Configuration project](https://github.com/belanamittal51-dba/PostgreSQL-Installation-Configuration-Verification-on-Linux-Server), but it is a different DBA topic and includes role security tasks.
+> Training database only. Never upload passwords, AWS credentials, private keys, production backups or real applicant/customer data. Screenshots must be genuine results from your own lab.
 
-> **Safety:** Use a disposable lab database only. Never upload passwords, AWS credentials, private keys, production backups or real student/applicant data. Evidence screenshots must be genuine results from your own lab.
+## Start here — easiest order
 
-## Start here — follow this order
+1. [12 tasks explained step by step](docs/TASKS-01-TO-12-BEGINNER-GUIDE.md)
+2. [Role and permission matrix](docs/ROLE-PERMISSION-MATRIX.md) — who gets which access
+3. [Execution guide for Linux / AWS / MobaXterm](docs/EXECUTION-GUIDE.md)
+4. Run the [main SQL lab script](commands/01-admission-role-management.sql)
+5. Run [permission proof and review queries](commands/02-privilege-proof-and-review.sql)
+6. [Troubleshooting](docs/TROUBLESHOOTING.md)
+7. [Junior DBA interview revision](docs/JUNIOR-DBA-INTERVIEW-REVISION.md)
+8. [PNG evidence screenshot checklist](screenshots/evidence/README.md)
 
-| Step | Open / run | Simple explanation |
-|---|---|---|
-| 1 | [Project overview](docs/project-overview.md) | What this project is and why a DBA needs it |
-| 2 | [Role design & permission matrix](docs/role-design.md) | Which job user gets which access |
-| 3 | [Execution guide](docs/execution-guide.md) | Beginner step-by-step instructions |
-| 4 | Run [Task 1 SQL](commands/01-admission-role-management.sql) | Creates sample tables, roles, users and grants |
-| 5 | Run [Task 2 access review](commands/02-access-review-and-revoke.sql) | Inspect permissions and practice offboarding |
-| 6 | [Quick reference](docs/quick-reference.md) | Common commands in one place |
-| 7 | [Junior DBA learning & interview path](docs/junior-dba-learning-path.md) | Revise concepts and prepare to explain |
-| 8 | [PNG evidence guide](screenshots/evidence/README.md) | Capture your actual task proof screenshots |
+## Quick start — Linux / AWS EC2 / MobaXterm
 
-## Quick run — Linux / AWS EC2 / MobaXterm
-
-### 1. Create the lab database
-In Linux/MobaXterm terminal:
+### 1. Open psql as PostgreSQL administrator
 ```bash
 sudo -iu postgres psql
 ```
-Inside PostgreSQL:
+
+### 2. Create the disposable lab database
 ```sql
 CREATE DATABASE admission_lab;
 \l
 \q
 ```
-If the database already exists, skip CREATE DATABASE.
+If it already exists, skip the CREATE DATABASE command.
 
-### 2. Run Task 1 SQL from the repository folder
+### 3. Run the SQL script from the repository folder
 ```bash
 sudo -iu postgres psql -d admission_lab -v ON_ERROR_STOP=1 -f commands/01-admission-role-management.sql
 ```
-This script creates sample admission tables, NOLOGIN permission groups, LOGIN users, group memberships and grants.
+Read the script first. It is intended for a fresh practice lab; reruns may report roles/tables already exist.
 
-### 3. Set passwords safely
+### 4. Set login passwords interactively
 ```bash
 sudo -iu postgres psql
 \password app_developer
@@ -56,65 +55,55 @@ sudo -iu postgres psql
 \password dba_operator
 \q
 ```
-Type a strong unique password at each prompt. **Passwords are not included in this GitHub project.**
+Enter a strong, unique password at each prompt. Passwords are not included in this repository.
 
-### 4. Verify the access
+### 5. Run permission proof queries
 ```bash
-sudo -iu postgres psql -d admission_lab
+sudo -iu postgres psql -d admission_lab -f commands/02-privilege-proof-and-review.sql
 ```
-Inside psql:
-```sql
-\du
-\dn+
-\dp admission.*
-SELECT has_table_privilege('reporting_analyst','admission.students','SELECT');
-SELECT has_table_privilege('reporting_analyst','admission.students','INSERT');
-\q
-```
-Expected: analyst SELECT = true; analyst INSERT = false.
+Expected key result: reporting analyst SELECT is true; INSERT is false.
 
-### 5. Test as a real reporting user
-```bash
-psql -U reporting_analyst -d admission_lab -h 127.0.0.1
-```
-Inside:
-```sql
-SELECT * FROM admission.students;
-INSERT INTO admission.students(full_name,course) VALUES ('Denied Test','SQL');
-\q
-```
-Expected: SELECT succeeds; INSERT is rejected with permission denied. That expected error is evidence that least privilege works. See the execution guide if login/network setup fails.
+## The 12 tasks
 
-## What a junior DBA practices
-- Create LOGIN users and NOLOGIN permission groups
-- Organize access using role membership
-- Separate database CONNECT, schema USAGE, table and sequence permissions
-- Apply GRANT and REVOKE
-- Verify roles with `\\du`, `\\dp` and PostgreSQL catalog queries
-- Prove a reporting account can read but cannot write
-- Review permissions and practice access removal
+| # | Practical task | Evidence |
+|---|---|---|
+| 01 | Design access architecture for DBA, developer, service, manager, executive, analyst and audit | Role diagram + matrix |
+| 02 | Create database and admission schema | Database/schema listing |
+| 03 | Create NOLOGIN group roles | Role listing |
+| 04 | Create individual LOGIN users | Login role listing |
+| 05 | Assign users to groups | Membership query |
+| 06 | Grant database CONNECT and schema USAGE | Connection proof |
+| 07 | Grant table/sequence permissions | Privilege listing |
+| 08 | Prove reporting is read-only | SELECT succeeds, INSERT denied |
+| 09 | Test business/application access | Allowed/denied tests |
+| 10 | REVOKE and restore access | Before/after proof |
+| 11 | Audit elevated role attributes | Role audit output |
+| 12 | Validate, document and present the project | Evidence checklist |
+
+Full explanations are in the task guide.
 
 ## Repository folders
 
-| Folder | What is inside |
-|---|---|
-| [commands](commands/) | Ordered SQL lab scripts |
-| [docs](docs/) | Beginner guide, project overview, role design, permission matrix, commands and interview revision |
-| [screenshots/evidence](screenshots/evidence/) | Existing assignment PNGs and instructions to add genuine new proof |
-| [notebooks](notebooks/) | Optional learning notebook, if included |
+- commands/ — SQL scripts with comments
+- docs/ — tasks, execution guide, matrix, troubleshooting and interview notes
+- screenshots/evidence/ — checklist and your real PNG proof images
+- diagrams/ — role access illustration
 
-## Resume-ready project description
-**PostgreSQL User, Role & Privilege Management DBA Lab:** Practiced role-based access control for a sample admission database on Linux using LOGIN/NOLOGIN roles, role membership, least-privilege GRANT/REVOKE, reporting access and privilege verification. Documented repeatable commands and tested allowed/denied access with psql.
+## Resume / Naukri project summary
 
-Only claim tasks you personally ran and can explain in an interview.
+**PostgreSQL User, Role & Privilege Management DBA Practical:** Designed and tested role-based access control for a sample Admission Management database on Linux. Practiced LOGIN/NOLOGIN roles, group membership, least-privilege GRANT/REVOKE, schema/table permissions, read-only reporting access, privilege auditing and psql validation. Documented repeatable commands and captured lab evidence.
 
-## Security reminders
-- Never give SUPERUSER to routine business/application users.
-- Do not run these practice scripts in production.
-- Do not store passwords in GitHub, command files, README, screenshots or notebooks.
-- Review role ownership/dependencies before dropping a role.
+Only list skills you personally executed and can explain in an interview.
 
-## Official PostgreSQL references
-- [Database Roles](https://www.postgresql.org/docs/17/user-manag.html)
+## Security rules
+
+- Routine developer, manager, analyst and application accounts must not be SUPERUSER.
+- Prefer individual logins and NOLOGIN permission groups.
+- Never hard-code passwords or upload secrets.
+- This is a learning lab, not a production-ready security deployment.
+- Review ownership/dependencies before dropping roles or databases.
+
+## Official documentation
+- [PostgreSQL 17 Database Roles](https://www.postgresql.org/docs/17/user-manag.html)
 - [GRANT](https://www.postgresql.org/docs/17/sql-grant.html) · [REVOKE](https://www.postgresql.org/docs/17/sql-revoke.html)
 - [Privileges](https://www.postgresql.org/docs/17/ddl-priv.html) · [Row Security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
