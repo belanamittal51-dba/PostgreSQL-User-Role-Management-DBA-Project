@@ -1,44 +1,43 @@
+-- Task 1: role architecture and user/group membership
+-- Run as a PostgreSQL administrator in your disposable lab.
+CREATE ROLE dba_operations NOLOGIN;
+CREATE ROLE app_dev_group NOLOGIN;
+CREATE ROLE application_role NOLOGIN;
+CREATE ROLE admission_manager_grp NOLOGIN;
+CREATE ROLE admission_exec_grp NOLOGIN;
+CREATE ROLE reporting_read NOLOGIN;
+CREATE ROLE audit_team_grp NOLOGIN;
 
-postgres=# CREATE ROLE dba_operations NOLOGIN;
-CREATE ROLE
-postgres=# CREATE ROLE app_dev_group NOLOGIN;
-CREATE ROLE
-postgres=# CREATE ROLE application_role NOLOGIN;
-CREATE ROLE
-postgres=# CREATE ROLE admission_manager_grp NOLOGIN;
-CREATE ROLE
-postgres=# CREATE ROLE admission_exec_grp NOLOGIN;
-CREATE ROLE
-postgres=# CREATE ROLE reporting_read NOLOGIN;
-CREATE ROLE
-postgres=# CREATE ROLE audit_team_grp NOLOGIN;
-CREATE ROLE
-postgres=# CREATE ROLE rahul_dba LOGIN PASSWORD 'StrongDba@2026' NOSUPERUSER CREATEDB CREATEROLE;
-CREATE ROLE
-postgres=# CREATE ROLE priya_dev LOGIN PASSWORD 'StrongDev@2026' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-CREATE ROLE
-postgres=# CREATE ROLE admission_app_svc LOGIN PASSWORD 'AppSvc@Strong99' NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 20;
-CREATE ROLE
-postgres=# CREATE ROLE amit_manager LOGIN PASSWORD 'MgrPass@2026' NOSUPERUSER;
-CREATE ROLE
-postgres=# CREATE ROLE sneha_exec LOGIN PASSWORD 'ExecPass@2026' NOSUPERUSER;
-CREATE ROLE
-postgres=# CREATE ROLE ravi_analyst LOGIN PASSWORD 'RepPass@2026' NOSUPERUSER;
-CREATE ROLE
-postgres=# CREATE ROLE audit_rohit LOGIN PASSWORD 'AuditPass@2026' NOSUPERUSER;
-CREATE ROLE
-postgres=# GRANT dba_operations TO rahul_dba;
-GRANT ROLE
-postgres=# GRANT app_dev_group TO priya_dev;
-GRANT ROLE
-postgres=# GRANT application_role TO admission_app_svc;
-GRANT ROLE
-postgres=# GRANT admission_manager_grp TO amit_manager;
-GRANT ROLE
-postgres=# GRANT admission_exec_grp TO sneha_exec;
-GRANT ROLE
-postgres=# GRANT reporting_read TO ravi_analyst;
-GRANT ROLE
-postgres=# GRANT audit_team_grp TO audit_rohit;
-GRANT ROLE
-postgres=# \du+
+-- Login users: no plaintext password is included in this file.
+CREATE ROLE rahul_dba LOGIN NOSUPERUSER CREATEDB CREATEROLE;
+CREATE ROLE priya_dev LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE admission_app_svc LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 20;
+CREATE ROLE amit_manager LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE sneha_exec LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE ravi_analyst LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE audit_rohit LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+
+GRANT dba_operations TO rahul_dba;
+GRANT app_dev_group TO priya_dev;
+GRANT application_role TO admission_app_svc;
+GRANT admission_manager_grp TO amit_manager;
+GRANT admission_exec_grp TO sneha_exec;
+GRANT reporting_read TO ravi_analyst;
+GRANT audit_team_grp TO audit_rohit;
+
+-- Set each password interactively in psql; it will not echo the secret:
+-- \password rahul_dba
+-- \password priya_dev
+-- \password admission_app_svc
+-- \password amit_manager
+-- \password sneha_exec
+-- \password ravi_analyst
+-- \password audit_rohit
+
+-- Proof:
+\du
+SELECT member.rolname AS login_user, granted.rolname AS group_role
+FROM pg_auth_members m
+JOIN pg_roles granted ON granted.oid=m.roleid
+JOIN pg_roles member ON member.oid=m.member
+ORDER BY 1,2;
