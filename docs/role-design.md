@@ -1,46 +1,29 @@
-# PostgreSQL Admission Application — Role Architecture
+# Admission Management PostgreSQL Role Design
 
-## Business scenario
+## Simple rule
+- **LOGIN role = a user/application account that connects** and has its own credential.
+- **NOLOGIN role = a permission group**; no password, holds grants, and logins inherit its access.
+- Grant permissions to groups, then add individual logins to groups. This is easier to manage and audit.
 
-A fictional organization operates an admission management database. Access is separated by job responsibility. This lab models seven personas and uses reusable permission groups rather than scattering direct object grants across individual accounts.
-
-## Design principles
-
-- **NOLOGIN group roles** hold reusable permissions.
-- **LOGIN roles** represent individual human or service identities.
-- Grant only the access required for the person's job.
-- Separate service credentials from human accounts.
-- Do not grant SUPERUSER to normal users or application identities.
-- Verify effective access by connecting as each test login.
-
-## Proposed mapping
-
-| Login role | Group membership | Why |
+## Role map
+| Login | Group role(s) | Intended access |
 |---|---|---|
-| `dba_user` | `dba_operations` | Trusted DBA administration; still avoid SUPERUSER unless exceptional |
-| `developer_user` | `admission_read` | Read test/application data; elevated changes require approved process |
-| `app_service` | `application_role` | Runtime identity for application operations |
-| `admission_manager` | `admission_write`, `reporting_read` | Manage permitted admission records and read reports |
-| `admission_exec` | `admission_read` | Read-only operational access |
-| `report_analyst` | `reporting_read` | Access approved reporting datasets |
-| `audit_user` | `admission_read` | Read-only evidence; in a real system use dedicated audit views and log controls |
+| dba_operator | dba_operations | DBA lab operator; admin elevation must be controlled separately |
+| app_developer | admission_read | Read/test data; no business writes |
+| app_service | application_role | Application SELECT/INSERT/UPDATE needed for this demo |
+| admission_manager | admission_read, admission_write, reporting_read | Read and approved updates |
+| admission_executive | admission_read | Read-only |
+| reporting_analyst | reporting_read | Read/report only |
+| audit_user | audit_read | Read-only review |
 
-## Group role responsibilities
+## Permission matrix
+| Group | CONNECT | Schema USAGE | SELECT | INSERT | UPDATE | DELETE |
+|---|---:|---:|---:|---:|---:|---:|
+| admission_read | Yes | Yes | Yes | No | No | No |
+| admission_write | Yes | Yes | Not automatic | Named tables | Named tables | No |
+| reporting_read | Yes | Yes | Yes | No | No | No |
+| application_role | Yes | Yes | Yes | Yes | Yes | No |
+| audit_read | Yes | Yes | Yes | No | No | No |
 
-| Group role | Permission intent | LOGIN |
-|---|---|---|
-| `admission_read` | SELECT approved admission data | NO |
-| `admission_write` | SELECT and carefully scoped INSERT/UPDATE | NO |
-| `reporting_read` | SELECT approved reports/views | NO |
-| `application_role` | Application-required schema/object access only | NO |
-| `dba_operations` | Approved database operational duties | NO |
-
-## Important implementation notes
-
-1. Role membership does not magically grant every object privilege. Database CONNECT, schema USAGE, table/view rights, and sequence rights are separate.
-2. A DBA operations group is not automatically a SUPERUSER group. Define operational permissions carefully.
-3. For sensitive columns, use views or column privileges. For row-specific access, evaluate Row-Level Security (RLS).
-4. Default privileges apply to objects created by a particular owner; they are not a global permission switch.
-5. Test with separate logins and confirm both allowed and denied actions.
-
-This architecture is an educational starting point. Production RBAC must be reviewed against actual business processes, data classification, audit requirements and PostgreSQL version.
+## Least privilege
+Do not give SUPERUSER, CREATEDB, CREATEROLE, replication, or bypass-RLS powers to routine business/application users. This lab is a learning example, not a complete production admission system. Production needs data masking, row-level security where appropriate, audit policy, backup/recovery, and approved access reviews.
