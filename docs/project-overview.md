@@ -1,20 +1,25 @@
-# Project Overview
+# Junior DBA Project Overview — User, Role & Privilege Management
 
 ## Scenario
-A company runs an Admission Management System in PostgreSQL. It stores student profiles, admission records, course information and fee data. Staff and applications need different levels of access.
+A fictional organization uses PostgreSQL for an Admission Management System. DBA staff, developers, the application, managers, executives, reporting analysts, and auditors need different access.
 
 ## Goal
-Practice secure user, group-role, privilege, authentication, monitoring and audit management in PostgreSQL 17 using a safe sample environment.
+Learn to manage access with PostgreSQL roles and privileges instead of granting broad rights to every user.
 
-## Learning method
-For every task, learn **What** the feature is, **Why** a DBA needs it, **How** to run it, and **How to verify** the result. Execute tasks in order and capture genuine output.
+## What / Why / How / Verify
+- **What:** LOGIN roles identify users/services; NOLOGIN roles are reusable permission groups.
+- **Why:** Group-based access simplifies least privilege, reviews, and offboarding.
+- **How:** Create groups and users, grant group membership, grant database/schema/table/sequence rights, then use GRANT and REVOKE.
+- **Verify:** Use \\du, catalog queries, has_*_privilege functions, and separate test logins to prove allowed and denied actions.
 
-## Prerequisites
-- Linux VM/EC2 with PostgreSQL installed and running
-- SSH access through MobaXterm or terminal
-- Basic SQL and psql knowledge
-- Administrative PostgreSQL access for setup
-- A disposable lab database; never practice destructive commands on production
+## Skills demonstrated
+Role architecture, least privilege, database/schema/table permissions, sequence grants, role membership, effective-access checks, safe offboarding, and evidence documentation.
 
-## Outcomes
-Create login and group roles, model access by job function, grant/revoke permissions, validate authentication rules, monitor sessions, inspect privileges, audit role attributes and test RLS policies.
+## Lab assumptions
+PostgreSQL 15+; Linux or AWS EC2; SSH/MobaXterm; psql; disposable database admission_lab; admin account only for setup. Never practice destructive or security-changing commands against production.
+
+## Deliverables
+SQL scripts, access matrix, role diagram, beginner execution guide, verification queries, troubleshooting reference, and genuine screenshot evidence.
+
+## Portfolio honesty
+Explain which scripts you reviewed, which commands you personally ran, and which results you verified. A diagram or checked-in script alone is not proof of live execution.
