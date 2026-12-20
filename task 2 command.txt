@@ -1,0 +1,52 @@
+postgres=# CREATE ROLE emp_ramesh LOGIN PASSWORD 'Pass@101' INHERIT CONNECTION LIMIT 5;
+CREATE ROLE emp_pooja LOGIN PASSWORD 'Pass@102' INHERIT CONNECTION LIMIT 5;
+CREATE ROLE emp_kiran LOGIN PASSWORD 'Pass@103' NOINHERIT CONNECTION LIMIT 3;
+CREATE ROLE svc_portal LOGIN PASSWORD 'Pass@104' INHERIT CONNECTION LIMIT 15;
+CREATE ROLE dba_suresh LOGIN PASSWORD 'Pass@105' INHERIT CONNECTION LIMIT 10;
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE ROLE
+postgres=# GRANT admission_read TO emp_ramesh;
+GRANT admission_write TO emp_pooja;
+GRANT reporting_read TO emp_kiran;
+GRANT application_role TO svc_portal;
+GRANT dba_operations TO dba_suresh;
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+GRANT ROLE
+postgres=# SET ROLE emp_kiran;
+SELECT current_user, session_user;
+SET ROLE reporting_read; -- Kiran switches role to get reporting access
+SELECT current_user, session_user;
+SET
+ current_user | session_user
+--------------+--------------
+ emp_kiran    | postgres
+(1 row)
+
+SET
+  current_user  | session_user
+----------------+--------------
+ reporting_read | postgres
+(1 row)
+
+postgres=> SELECT rolname, rolsuper, rolcanlogin, rolinherit, rolconnlimit
+FROM pg_roles
+WHERE rolname NOT LIKE 'pg_%'
+ORDER BY rolname;
+
+SELECT r.rolname AS group_role, m.rolname AS member_user
+FROM pg_auth_members am
+JOIN pg_roles r ON am.roleid = r.oid
+JOIN pg_roles m ON am.member = m.oid
+ORDER BY r.rolname;
+
+
+SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolbypassrls
+FROM pg_roles
+WHERE (rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls)
+  AND rolname NOT LIKE 'pg_%';

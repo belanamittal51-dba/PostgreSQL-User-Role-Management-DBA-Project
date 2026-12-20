@@ -1,0 +1,20 @@
+-- 1. Ensure SCRAM-SHA-256 encryption
+SHOW password_encryption;
+-- If not scram-sha-256:
+ALTER SYSTEM SET password_encryption = 'scram-sha-256';
+SELECT pg_reload_conf();
+
+-- 2. Create user with password expiry (90 days from now)
+CREATE ROLE dev_sunil LOGIN PASSWORD 'Sunil#Strong2026!'
+VALID UNTIL '2027-03-17' NOSUPERUSER;
+
+-- 3. Create temporary contractor account (expires in 30 days)
+CREATE ROLE contractor_temp LOGIN PASSWORD 'Temp#Contr@2026!'
+VALID UNTIL '2027-01-16' NOSUPERUSER CONNECTION LIMIT 2;
+
+-- 4. Verify account configuration
+SELECT rolname, rolcanlogin, rolvaliduntil, rolconnlimit
+FROM pg_roles
+WHERE rolname IN ('dev_sunil', 'contractor_temp');
+
+

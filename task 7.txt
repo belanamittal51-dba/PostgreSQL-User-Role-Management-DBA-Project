@@ -1,0 +1,65 @@
+-- 1. Check max_connections
+SHOW max_connections;
+
+-- 2. Count connections by username, database, and app
+SELECT usename, datname, application_name, state, count(*) AS total_conns
+FROM pg_stat_activity
+GROUP BY usename, datname, application_name, state
+ORDER BY total_conns DESC;
+
+-- 3. Find idle and idle-in-transaction sessions (possible leaks)
+SELECT pid, usename, datname, state, now() - query_start AS duration, query
+FROM pg_stat_activity
+WHERE state IN ('idle', 'idle in transaction')
+ORDER BY duration DESC;
+
+-- 4. Find long-running queries (over 5 minutes)
+SELECT pid, usename, state, now() - query_start AS duration, query
+FROM pg_stat_activity
+WHERE state = 'active' AND now() - query_start > interval '5 minutes';
+
+-- 5. Terminate a specific approved test session (replace 12345 with real PID)
+SELECT pg_terminate_backend(12345);
+
+-- 6. Set connection limit for application user
+ALTER ROLE app_portal_user CONNECTION LIMIT 20;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

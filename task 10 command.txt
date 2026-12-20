@@ -1,0 +1,30 @@
+-- 1. List all non-system database users
+SELECT rolname, rolsuper, rolcreatedb, rolcreaterole, rolcanlogin, rolconnlimit, rolvaliduntil
+FROM pg_roles
+WHERE rolname NOT LIKE 'pg_%'
+ORDER BY rolname;
+
+-- 2. Find all SUPERUSER accounts
+SELECT rolname FROM pg_roles WHERE rolsuper = true;
+
+-- 3. Find users with CREATEDB or CREATEROLE
+SELECT rolname, rolcreatedb, rolcreaterole
+FROM pg_roles
+WHERE (rolcreatedb = true OR rolcreaterole = true)
+  AND rolname NOT LIKE 'pg_%';
+
+-- 4. Review PUBLIC role privileges on schemas
+SELECT nspname, nspacl FROM pg_namespace WHERE nspname IN ('public', 'admission', 'reporting');
+
+-- 5. Inspect table privileges granted to non-postgres users
+SELECT grantee, table_schema, table_name, privilege_type
+FROM information_schema.role_table_grants
+WHERE table_schema = 'admission'
+  AND grantee NOT IN ('postgres', 'PUBLIC')
+ORDER BY grantee, table_name;
+
+-- 6. Inspect role memberships
+SELECT r.rolname AS role_name, m.rolname AS member_name
+FROM pg_auth_members am
+JOIN pg_roles r ON am.roleid = r.oid
+JOIN pg_roles m ON am.member = m.oid;

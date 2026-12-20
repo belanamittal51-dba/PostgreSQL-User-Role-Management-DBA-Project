@@ -1,0 +1,81 @@
+-- 1. Check who you are
+SELECT current_user, session_user;
+
+-- 2. Check database, schema, and table privileges
+SELECT
+    has_database_privilege('app_portal_user', 'admission_db', 'CONNECT') AS can_connect,
+    has_schema_privilege('app_portal_user', 'admission', 'USAGE') AS schema_usage,
+    has_table_privilege('app_portal_user', 'admission.admission_records', 'SELECT') AS tbl_select,
+    has_table_privilege('app_portal_user', 'admission.admission_records', 'INSERT') AS tbl_insert,
+    has_table_privilege('app_portal_user', 'admission.admission_records', 'UPDATE') AS tbl_update,
+    has_table_privilege('app_portal_user', 'admission.admission_records', 'DELETE') AS tbl_delete;
+
+-- 3. Check table owner
+SELECT schemaname, tablename, tableowner
+FROM pg_tables
+WHERE tablename = 'admission_records';
+
+-- 4. Fix: Grant MINIMUM required permissions (NO DELETE!)
+GRANT USAGE ON SCHEMA admission TO app_portal_user;
+GRANT SELECT, INSERT, UPDATE ON admission.admission_records TO app_portal_user;
+GRANT USAGE, SELECT ON SEQUENCE admission.admission_records_record_id_seq TO app_portal_user;
+
+
+
+
+
+
+
+
+
+
+after apply fix 
+
+
+SET ROLE app_portal_user;
+SELECT * FROM admission.admission_records; -- Works!
+INSERT INTO admission.admission_records (student_id, course_id, status) VALUES (1, 1, 'PENDING'); -- Works!
+UPDATE admission.admission_records SET status = 'VERIFIED' WHERE record_id = 1; -- Works!
+DELETE FROM admission.admission_records WHERE record_id = 1; -- Fails (Good! DELETE is restricted)
+RESET ROLE;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

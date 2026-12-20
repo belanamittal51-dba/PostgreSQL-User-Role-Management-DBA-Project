@@ -1,0 +1,46 @@
+-- 1. Create branch-specific users
+CREATE ROLE bbsr_user LOGIN PASSWORD 'Bbsr@2026!';
+CREATE ROLE bam_user LOGIN PASSWORD 'Bam@2026!';
+
+-- 2. Create student admission table with branch column
+CREATE TABLE admission.branch_admissions (
+    adm_id SERIAL PRIMARY KEY,
+    student_name VARCHAR(100),
+    branch VARCHAR(50) NOT NULL,
+    course VARCHAR(50)
+);
+
+-- Insert test rows
+INSERT INTO admission.branch_admissions (student_name, branch, course) VALUES
+('Rohan Mohanty', 'Bhubaneswar', 'BCA'),
+('Sita Sahoo', 'Bhubaneswar', 'MCA'),
+('Manoj Patra', 'Berhampur', 'B.Sc CS'),
+('Lina Swain', 'Berhampur', 'MBA');
+
+-- 3. Grant normal table privileges first
+GRANT USAGE ON SCHEMA admission TO bbsr_user, bam_user;
+GRANT SELECT, INSERT, UPDATE ON admission.branch_admissions TO bbsr_user, bam_user;
+GRANT USAGE, SELECT ON SEQUENCE admission.branch_admissions_adm_id_seq TO bbsr_user, bam_user;
+
+-- 4. Enable Row-Level Security
+ALTER TABLE admission.branch_admissions ENABLE ROW LEVEL SECURITY;
+
+-- 5. Create Policies
+CREATE POLICY bhubaneswar_policy ON admission.branch_admissions
+FOR ALL TO bbsr_user
+USING (branch = 'Bhubaneswar')
+WITH CHECK (branch = 'Bhubaneswar');
+
+CREATE POLICY berhampur_policy ON admission.branch_admissions
+FOR ALL TO bam_user
+USING (branch = 'Berhampur')
+WITH CHECK (branch = 'Berhampur');
+
+-- 6. Test! (Take Screenshots!)
+SET ROLE bbsr_user;
+SELECT * FROM admission.branch_admissions; -- Shows ONLY Bhubaneswar rows!
+RESET ROLE;
+
+SET ROLE bam_user;
+SELECT * FROM admission.branch_admissions; -- Shows ONLY Berhampur rows!
+RESET ROLE;

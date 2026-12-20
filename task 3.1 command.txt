@@ -1,0 +1,267 @@
+-- 1. Create Database and connect to it
+CREATE DATABASE admission_db;
+\c admission_db
+
+-- 2. Create Schemas
+CREATE SCHEMA admission;
+CREATE SCHEMA reporting;
+
+-- 3. Create Tables inside admission schema
+CREATE TABLE admission.students (
+    student_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    branch VARCHAR(50)
+);
+
+CREATE TABLE admission.courses (
+    course_id SERIAL PRIMARY KEY,
+    course_name VARCHAR(100) NOT NULL,
+    fee NUMERIC(10,2)
+);
+
+CREATE TABLE admission.admission_records (
+    record_id SERIAL PRIMARY KEY,
+    student_id INT REFERENCES admission.students(student_id),
+    course_id INT REFERENCES admission.courses(course_id),
+    status VARCHAR(30) DEFAULT 'PENDING',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE admission.payment_details (
+    payment_id SERIAL PRIMARY KEY,
+    record_id INT REFERENCES admission.admission_records(record_id),
+    amount NUMERIC(10,2),
+    payment_status VARCHAR(30)
+);
+
+-- Insert sample data
+INSERT INTO admission.students (full_name, email, branch)
+VALUES ('Arjun Das', 'arjun@college.com', 'Bhubaneswar');
+
+INSERT INTO admission.courses (course_name, fee)
+VALUES ('B.Tech CSE', 120000.00);
+
+INSERT INTO admission.admission_records (student_id, course_id, status)
+VALUES (1, 1, 'APPROVED');
+
+INSERT INTO admission.payment_details (record_id, amount, payment_status)
+VALUES (1, 120000.00, 'PAID');
+
+-- 4. Revoke default PUBLIC access (Security best practice!)
+REVOKE ALL ON DATABASE admission_db FROM PUBLIC;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+
+-- 5. Grant Schema USAGE
+GRANT CONNECT ON DATABASE admission_db TO reporting_read, admission_exec_grp, admission_manager_grp, application_role;
+GRANT USAGE ON SCHEMA admission TO reporting_read, admission_exec_grp, admission_manager_grp, application_role;
+GRANT USAGE ON SCHEMA reporting TO reporting_read;
+
+-- 6. Grant Table & Sequence Privileges
+-- Reporting users: SELECT only (NO payment_details if restricted!)
+GRANT SELECT ON admission.students, admission.courses, admission.admission_records TO reporting_read;
+
+-- Admission Executives: SELECT, INSERT, UPDATE (NO DELETE!)
+GRANT SELECT, INSERT, UPDATE ON admission.students, admission.courses, admission.admission_records TO admission_exec_grp;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admission TO admission_exec_grp;
+
+-- Admission Managers: Full access including DELETE
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA admission TO admission_manager_grp;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admission TO admission_manager_grp;
+
+-- 7. Verify using has_table_privilege() and has_schema_privilege() (Take Screenshot!)
+SELECT
+    has_schema_privilege('ravi_analyst', 'admission', 'USAGE') AS analyst_schema,
+    has_table_privilege('ravi_analyst', 'admission.students', 'SELECT') AS analyst_can_select,
+    has_table_privilege('ravi_analyst', 'admission.students', 'DELETE') AS analyst_can_delete,
+    has_table_privilege('sneha_exec', 'admission.admission_records', 'INSERT') AS exec_can_insert,
+    has_table_privilege('sneha_exec', 'admission.admission_records', 'DELETE') AS exec_can_delete;
+
+-- 8. Test Unauthorised Operations (Screenshot the ERROR!)
+SET ROLE sneha_exec;
+DELETE FROM admission.admission_records WHERE record_id = 1;
+-- Expected Error: ERROR: permission denied for table admission_records
+RESET ROLE;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CREATE DATABASE admission_db;
+\c admission_db
+
+
+CREATE SCHEMA admission;
+CREATE SCHEMA reporting;
+
+
+CREATE TABLE admission.students (
+    student_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    branch VARCHAR(50)
+);
+
+CREATE TABLE admission.courses (
+    course_id SERIAL PRIMARY KEY,
+    course_name VARCHAR(100) NOT NULL,
+    fee NUMERIC(10,2)
+);
+
+CREATE TABLE admission.admission_records (
+    record_id SERIAL PRIMARY KEY,
+    student_id INT REFERENCES admission.students(student_id),
+    course_id INT REFERENCES admission.courses(course_id),
+    status VARCHAR(30) DEFAULT 'PENDING',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE admission.payment_details (
+    payment_id SERIAL PRIMARY KEY,
+    record_id INT REFERENCES admission.admission_records(record_id),
+    amount NUMERIC(10,2),
+    payment_status VARCHAR(30)
+);
+
+
+INSERT INTO admission.students (full_name, email, branch)
+VALUES ('Arjun Das', 'arjun@college.com', 'Bhubaneswar');
+
+INSERT INTO admission.courses (course_name, fee)
+VALUES ('B.Tech CSE', 120000.00);
+
+INSERT INTO admission.admission_records (student_id, course_id, status)
+VALUES (1, 1, 'APPROVED');
+
+INSERT INTO admission.payment_details (record_id, amount, payment_status)
+VALUES (1, 120000.00, 'PAID');
+
+
+REVOKE ALL ON DATABASE admission_db FROM PUBLIC;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+
+GRANT CONNECT ON DATABASE admission_db TO reporting_read, admission_exec_grp, admission_manager_grp, application_role;
+GRANT USAGE ON SCHEMA admission TO reporting_read, admission_exec_grp, admission_manager_grp, application_role;
+GRANT USAGE ON SCHEMA reporting TO reporting_read;
+
+GRANT SELECT ON admission.students, admission.courses, admission.admission_records TO reporting_read;
+
+
+GRANT SELECT, INSERT, UPDATE ON admission.students, admission.courses, admission.admission_records TO admission_exec_grp;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admission TO admission_exec_grp;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA admission TO admission_manager_grp;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admission TO admission_manager_grp;
+
+
+SELECT
+    has_schema_privilege('ravi_analyst', 'admission', 'USAGE') AS analyst_schema,
+    has_table_privilege('ravi_analyst', 'admission.students', 'SELECT') AS analyst_can_select,
+    has_table_privilege('ravi_analyst', 'admission.students', 'DELETE') AS analyst_can_delete,
+    has_table_privilege('sneha_exec', 'admission.admission_records', 'INSERT') AS exec_can_insert,
+    has_table_privilege('sneha_exec', 'admission.admission_records', 'DELETE') AS exec_can_delete;
+
+
+SET ROLE sneha_exec;
+DELETE FROM admission.admission_records WHERE record_id = 1;
+RESET ROLE;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,32 @@
+-- 1. Application Service Account (No CREATEDB, No CREATEROLE)
+CREATE ROLE app_portal_user LOGIN PASSWORD 'Portal@Secure#2026'
+NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 25;
+GRANT CONNECT ON DATABASE admission_db TO app_portal_user;
+GRANT USAGE ON SCHEMA admission TO app_portal_user;
+GRANT SELECT, INSERT, UPDATE ON admission.students, admission.admission_records TO app_portal_user;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA admission TO app_portal_user;
+
+-- 2. Three Human Accounts (Onboarding)
+CREATE ROLE hr_anita LOGIN PASSWORD 'Anita@2026' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE exec_vikram LOGIN PASSWORD 'Vikram@2026' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE mgr_deepak LOGIN PASSWORD 'Deepak@2026' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+
+GRANT reporting_read TO hr_anita;
+GRANT admission_exec_grp TO exec_vikram;
+GRANT admission_manager_grp TO mgr_deepak;
+
+-- 3. Simulate Employee Leaving (Offboarding: exec_vikram leaves!)
+-- Step A: Disable login immediately
+ALTER ROLE exec_vikram NOLOGIN;
+-- Step B: Expire password immediately
+ALTER ROLE exec_vikram VALID UNTIL 'yesterday';
+-- Step C: Revoke group role membership
+REVOKE admission_exec_grp FROM exec_vikram;
+-- Step D: Kill any currently open sessions
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = 'exec_vikram';
+
+-- 4. Verify former employee cannot connect
+SELECT rolname, rolcanlogin, rolvaliduntil FROM pg_roles WHERE rolname = 'exec_vikram';
+
+psql -U exec_vikram -d admission_db -h localhost
+# Expected: FATAL: role "exec_vikram" is not permitted to log in

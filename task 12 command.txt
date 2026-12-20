@@ -1,0 +1,18 @@
+-- Incident 1: App user cannot insert into admission_records
+GRANT USAGE ON SCHEMA admission TO app_portal_user;
+GRANT INSERT ON admission.admission_records TO app_portal_user;
+GRANT USAGE, SELECT ON SEQUENCE admission.admission_records_record_id_seq TO app_portal_user;
+
+-- Incident 2: Reporting analyst can see payment_details (RESTRICT IT!)
+REVOKE ALL ON admission.payment_details FROM reporting_read, ravi_analyst;
+
+-- Incident 3: Former employee still has active login account (DISABLE!)
+ALTER ROLE exec_vikram NOLOGIN VALID UNTIL 'yesterday';
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = 'exec_vikram';
+
+-- Incident 4: Intermittent connection failures (CHECK & LIMIT!)
+SELECT usename, state, count(*) FROM pg_stat_activity GROUP BY usename, state;
+ALTER ROLE app_portal_user CONNECTION LIMIT 20;
+
+-- Incident 5: Multiple users with unnecessary privileges (AUDIT & FIX!)
+REVOKE SUPERUSER, CREATEDB, CREATEROLE FROM emp_ramesh; -- Example fix

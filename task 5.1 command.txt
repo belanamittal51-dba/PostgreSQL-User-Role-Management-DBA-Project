@@ -1,0 +1,8 @@
+-- 1. Find pg_hba.conf file path
+SHOW hba_file;
+-- 2. Validate pg_hba.conf syntax (check error column is NULL!)
+SELECT line_number, type, database, user_name, address, auth_method, error
+FROM pg_hba_file_rules;
+
+-- 3. Reload configuration
+SELECT pg_reload_conf();

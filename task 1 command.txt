@@ -1,0 +1,44 @@
+
+postgres=# CREATE ROLE dba_operations NOLOGIN;
+CREATE ROLE
+postgres=# CREATE ROLE app_dev_group NOLOGIN;
+CREATE ROLE
+postgres=# CREATE ROLE application_role NOLOGIN;
+CREATE ROLE
+postgres=# CREATE ROLE admission_manager_grp NOLOGIN;
+CREATE ROLE
+postgres=# CREATE ROLE admission_exec_grp NOLOGIN;
+CREATE ROLE
+postgres=# CREATE ROLE reporting_read NOLOGIN;
+CREATE ROLE
+postgres=# CREATE ROLE audit_team_grp NOLOGIN;
+CREATE ROLE
+postgres=# CREATE ROLE rahul_dba LOGIN PASSWORD 'StrongDba@2026' NOSUPERUSER CREATEDB CREATEROLE;
+CREATE ROLE
+postgres=# CREATE ROLE priya_dev LOGIN PASSWORD 'StrongDev@2026' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE
+postgres=# CREATE ROLE admission_app_svc LOGIN PASSWORD 'AppSvc@Strong99' NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 20;
+CREATE ROLE
+postgres=# CREATE ROLE amit_manager LOGIN PASSWORD 'MgrPass@2026' NOSUPERUSER;
+CREATE ROLE
+postgres=# CREATE ROLE sneha_exec LOGIN PASSWORD 'ExecPass@2026' NOSUPERUSER;
+CREATE ROLE
+postgres=# CREATE ROLE ravi_analyst LOGIN PASSWORD 'RepPass@2026' NOSUPERUSER;
+CREATE ROLE
+postgres=# CREATE ROLE audit_rohit LOGIN PASSWORD 'AuditPass@2026' NOSUPERUSER;
+CREATE ROLE
+postgres=# GRANT dba_operations TO rahul_dba;
+GRANT ROLE
+postgres=# GRANT app_dev_group TO priya_dev;
+GRANT ROLE
+postgres=# GRANT application_role TO admission_app_svc;
+GRANT ROLE
+postgres=# GRANT admission_manager_grp TO amit_manager;
+GRANT ROLE
+postgres=# GRANT admission_exec_grp TO sneha_exec;
+GRANT ROLE
+postgres=# GRANT reporting_read TO ravi_analyst;
+GRANT ROLE
+postgres=# GRANT audit_team_grp TO audit_rohit;
+GRANT ROLE
+postgres=# \du+

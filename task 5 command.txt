@@ -1,0 +1,20 @@
+-- 1. Check if user exists, LOGIN enabled, and password expiry
+SELECT rolname, rolcanlogin, rolvaliduntil
+FROM pg_roles
+WHERE rolname = 'app_user';
+
+-- 2. Check password encryption & hba settings
+SHOW password_encryption;
+SHOW hba_file;
+
+-- 3. Inspect pg_hba_file_rules (auth method check)
+SELECT line_number, type, database, user_name, address, auth_method
+FROM pg_hba_file_rules;
+
+-- 4. Reset password securely (if rotated or wrong)
+ALTER ROLE app_user WITH PASSWORD 'NewStrongAppPass@2026!';
+
+
+
+# Linux example
+sudo tail -n 30 /var/log/postgresql/postgresql-*.log | grep -i "app_user\|auth"
